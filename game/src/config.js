@@ -23,10 +23,13 @@ function mixHex(a, b, t) {
   const ca = hexToRgb(a); const cb = hexToRgb(b);
   return `rgb(${Math.round(lerp(ca[0], cb[0], t))},${Math.round(lerp(ca[1], cb[1], t))},${Math.round(lerp(ca[2], cb[2], t))})`;
 }
-// Day (0 m) -> golden (600 m) -> dusk (1200 m and beyond). t is distance / 2400.
+// Day (0 m) -> golden (1200 m) -> dusk (2400 m and beyond). t is distance / 2400.
+// The golden stop keeps a saturated BLUE top over a gold horizon: mixing
+// blue straight into orange passes through grey and washes the hero frame
+// out to beige by 420 m.
 const PALETTE_STOPS = [
-  { t: 0, skyTop: '#7FB8E0', skyLow: '#FDE8B0', sun: '#FFF3B0', cloud: '#FFFFFF', farTree: '#5E7A3A', barn: '#A63A26', grass: '#8FAE4A', dirt: '#C08A4A', fence: '#8A5A2B' },
-  { t: 0.5, skyTop: '#E88A4A', skyLow: '#F2A541', sun: '#FFD97A', cloud: '#FFE3B3', farTree: '#7A5A2E', barn: '#8E2F22', grass: '#A8863A', dirt: '#A8763A', fence: '#7A4A22' },
+  { t: 0, skyTop: '#6FA8DC', skyLow: '#FDE8B0', sun: '#FFF3B0', cloud: '#FFFFFF', farTree: '#5E7A3A', barn: '#A63A26', grass: '#8FAE4A', dirt: '#C08A4A', fence: '#8A5A2B' },
+  { t: 0.5, skyTop: '#4A7AC0', skyLow: '#F6B73C', sun: '#FFD97A', cloud: '#FFE3B3', farTree: '#7A5A2E', barn: '#8E2F22', grass: '#A8863A', dirt: '#A8763A', fence: '#7A4A22' },
   { t: 1, skyTop: '#2E2A5A', skyLow: '#E86A3C', sun: '#F5E9C8', cloud: '#6B5A8A', farTree: '#241F3D', barn: '#5A2318', grass: '#3D4A2E', dirt: '#5A4030', fence: '#3A2A1A' },
 ];
 function paletteAt(distanceM) {

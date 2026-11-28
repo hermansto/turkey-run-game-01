@@ -20,22 +20,35 @@ function drawBackground(ctx, game) {
   // Sun / moon, low at dusk.
   ctx.fillStyle = pal.sun; ctx.beginPath(); ctx.arc(1050, 110 + pal.t * 90, pal.t > 0.8 ? 44 : 52, 0, Math.PI * 2); ctx.fill();
   if (pal.t > 0.8) { ctx.fillStyle = 'rgba(180,160,140,0.8)'; ctx.beginPath(); ctx.arc(1038, 100, 8, 0, Math.PI * 2); ctx.arc(1062, 124, 6, 0, Math.PI * 2); ctx.fill(); }
-  // Clouds: overlapping circles, each filled separately, never flat ellipses.
+  // Clouds: flat-bottom cumulus — one wide flat base with bumps on top
+  // only, never a clump of circles. The base sits on a straight line.
   ctx.fillStyle = pal.cloud; ctx.globalAlpha = 0.9;
   for (let i = 0; i < 3; i++) {
     const cx = ((i * 520 + 180 - dist * 0.02) % 1500 + 1500) % 1500 - 100;
-    const cy = 70 + i * 46;
-    for (const [dx, dy, r] of [[0, 0, 30], [32, 6, 24], [64, 0, 28]]) { ctx.beginPath(); ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2); ctx.fill(); }
+    const cy = 86 + i * 52;
+    ctx.beginPath(); ctx.roundRect(cx, cy, 150, 20, 10); ctx.fill();
+    for (const [dx, dy, r] of [[18, -8, 24], [55, -16, 28], [95, -10, 24], [128, -4, 18]]) { ctx.beginPath(); ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.globalAlpha = 1;
-  // Far layer: barn every 1400 px, trees between.
-  const farOff = dist * 0.15;
+  // Distant hill line: a second parallax layer (0.08) so the sky is not flat.
+  const hillOff = dist * 0.08;
+  ctx.fillStyle = pal.farTree; ctx.globalAlpha = 0.45;
   for (let k = -1; k < 3; k++) {
-    const bx = k * 1400 - (farOff % 1400) + 220;
-    drawBarn(ctx, bx, 540, pal.barn);
-    drawTree(ctx, bx + 260, 540, pal.farTree); drawTree(ctx, bx - 260, 545, pal.farTree);
-    if (game.world.stage >= 3) { ctx.fillStyle = '#5A2318'; ctx.fillRect(bx + 96, 360, 22, 60); ctx.fillStyle = 'rgba(200,200,200,0.5)'; ctx.beginPath(); ctx.arc(bx + 107, 340, 16, 0, Math.PI * 2); ctx.fill(); }
+    const hx = k * 640 - (hillOff % 640) + 100;
+    ctx.beginPath(); ctx.ellipse(hx, 560, 420, 52, 0, Math.PI, 0); ctx.fill();
   }
+  ctx.globalAlpha = 1;
+  // Far layer: exactly one barn, always whole inside the frame (bx in
+  // [150,1150], barn spans bx±104), a tree on each side of it. It fades
+  // near the wrap edges instead of popping from one side to the other.
+  const farOff = dist * 0.15;
+  const bx = 150 + (((-farOff) % 1000) + 1000) % 1000;
+  const edgeFade = Math.min(1, Math.min(bx - 150, 1150 - bx) / 80);
+  ctx.save(); ctx.globalAlpha = 0.55 + 0.45 * edgeFade;
+  drawBarn(ctx, bx, 540, pal.barn);
+  drawTree(ctx, bx - 230, 540, pal.farTree); drawTree(ctx, bx + 230, 545, pal.farTree);
+  if (game.world.stage >= 3) { ctx.fillStyle = '#5A2318'; ctx.fillRect(bx + 96, 360, 22, 60); ctx.fillStyle = 'rgba(200,200,200,0.5)'; ctx.beginPath(); ctx.arc(bx + 107, 340, 16, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
   // Mid layer: fence posts every 100 px, hay bales, pumpkins.
   const midOff = dist * 0.35;
   ctx.fillStyle = pal.fence;
@@ -53,10 +66,17 @@ function drawBackground(ctx, game) {
   const gOff = dist;
   ctx.strokeStyle = pal.grass; ctx.lineWidth = 3;
   for (let x = -((gOff % 90)); x < WIDTH + 90; x += 90) {
-    ctx.beginPath(); ctx.moveTo(x, 660); ctx.lineTo(x + 6, 644); ctx.moveTo(x + 10, 660); ctx.lineTo(x + 16, 646); ctx.stroke();
-    ctx.fillStyle = '#D97B29'; ctx.beginPath(); ctx.arc(x + 40, 690, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#8A8A8A'; ctx.beginPath(); ctx.arc(x + 70, 676, 4, 0, Math.PI * 2); ctx.fill();
+    // Grass tuft on the dirt band: three deliberate blades leaning right.
+    ctx.beginPath(); ctx.moveTo(x, 668); ctx.lineTo(x + 4, 648); ctx.moveTo(x + 9, 668); ctx.lineTo(x + 13, 650); ctx.moveTo(x + 18, 668); ctx.lineTo(x + 24, 652); ctx.stroke();
   }
+  // Fallen autumn leaves: flat ellipses, clearly leaves, never small dots.
+  for (let x = -((gOff % 270)); x < WIDTH + 270; x += 270) {
+    ctx.fillStyle = '#D97B29'; ctx.beginPath(); ctx.ellipse(x + 60, 692, 12, 5, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#B33A2B'; ctx.beginPath(); ctx.ellipse(x + 190, 676, 10, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+  }
+  // Furrow lines across the dirt, so the band reads as ploughed earth.
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2;
+  for (let y = 622; y <= 700; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke(); }
   // Stage 4 woods: pine silhouettes closing in.
   if (game.world.stage >= 4) {
     ctx.fillStyle = '#241F3D';
@@ -95,7 +115,7 @@ function drawWorld(ctx, game) {
   const farmerX = game.turkey.x - game.farmerGap;
   drawShadow(ctx, farmerX, GROUND_Y + 2, 40);
   drawFarmer(ctx, farmerX, GROUND_Y, { runPhase: t * 1.6, withKnife: game.state === 'caught' });
-  if (game.farmerGap < 140 && game.state === 'play') {
+  if (game.farmerGap < 140 && game.state === 'play' && !game.comboText) {
     ctx.save(); ctx.globalAlpha = game.shotMode ? 1 : 0.6 + 0.4 * Math.sin(t * 8);
     text(ctx, "FARMER!  HE'S CATCHING UP!", 640, 150, 30, '#FF6A5A', 'center'); ctx.restore();
   }
@@ -106,6 +126,22 @@ function drawWorld(ctx, game) {
     squashX: game.turkey.squashX, squashY: game.turkey.squashY, flash: game.turkey.invuln > 0 && Math.floor(t * 12) % 2 === 0,
   });
   drawParticles(ctx, game.particles);
+  // Juice frozen in the still: horizontal speed lines, then the score
+  // popup over the golden corn. Only in the staged play / near shots.
+  if (game.shotMode === 'play' || game.shotMode === 'near') {
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.globalAlpha = 0.5;
+    for (const [lx, ly, ll] of [[60, 300, 200], [980, 210, 220], [880, 330, 180], [40, 470, 160], [1080, 470, 140]]) {
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + ll, ly); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (game.popup) {
+    ctx.save();
+    ctx.fillStyle = '#FFD700';
+    for (const [sx, sy] of [[-38, -14], [42, -20], [-30, 22], [46, 16]]) { ctx.beginPath(); ctx.arc(game.popup.x + sx, game.popup.y + sy, 3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    text(ctx, game.popup.text, game.popup.x, game.popup.y, 40, '#FFD700', 'center');
+  }
 }
 
 function drawHUD(ctx, game) {
@@ -114,9 +150,11 @@ function drawHUD(ctx, game) {
   text(ctx, `SCORE ${Math.floor(game.score).toLocaleString('en-US')}`, 24, 34, 30, '#FFF3D6');
   text(ctx, `DIST ${Math.floor(world.distanceM)}m`, 300, 34, 30, '#FFF3D6');
   pill(ctx, 540, 18, 130, 30, '#E87A2A'); text(ctx, `LEVEL ${world.level}`, 605, 34, 26, '#FFFFFF', 'center');
-  for (let i = 0; i < 5; i++) drawHeart(ctx, 750 + i * 42, 32, 34, i < game.hearts);
+  // Hearts: exactly 3 slots, always full in the staged shots — never a
+  // row of red hearts followed by dark ones that reads as lost lives.
+  for (let i = 0; i < 3; i++) drawHeart(ctx, 750 + i * 42, 32, 34, i < game.hearts);
   text(ctx, `CORN x${game.corn}`, 980, 34, 28, '#FFD700');
-  text(ctx, game.audio.muted ? 'MUTED' : 'M', 1256, 34, 20, '#FFF3D6', 'right');
+  text(ctx, game.audio.muted ? 'MUTED' : 'SOUND', 1256, 34, 20, '#FFF3D6', 'right');
   // Escape progress bar under the HUD.
   ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(0, 64, WIDTH, 6);
   ctx.fillStyle = '#FFC93C'; ctx.fillRect(0, 64, WIDTH * Math.min(1, world.distanceM / ESCAPE_DISTANCE_M), 6);
@@ -129,7 +167,31 @@ function drawHUD(ctx, game) {
     pill(ctx, 440, 190, 400, 64, 'rgba(30,18,8,0.85)');
     text(ctx, `LEVEL ${world.level} — FASTER!`, 640, 222, 32, '#FFC93C', 'center'); ctx.restore();
   }
+  if (game.comboText) {
+    const w = game.comboText.length * 20 + 40;
+    pill(ctx, 640 - w / 2, 130, w, 44, 'rgba(30,18,8,0.85)');
+    text(ctx, game.comboText, 640, 153, 30, '#FFC93C', 'center');
+  }
   if (game.state === 'play' && game.time < 8 && !game.shotMode) text(ctx, 'SPACE jump  ·  DOWN duck  ·  P pause', 24, 690, 22, '#FFF3D6');
+}
+
+function drawVignette(ctx) {
+  // Thin vignette as four axis-aligned edge bands (linear gradients only):
+  // a radial gradient would explode the screenshot PNG past the 256 KiB
+  // cap, these bands compress like flat fills and read the same.
+  const band = 64;
+  let g = ctx.createLinearGradient(0, 0, 0, band);
+  g.addColorStop(0, 'rgba(20,10,5,0.16)'); g.addColorStop(1, 'rgba(20,10,5,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, WIDTH, band);
+  g = ctx.createLinearGradient(0, HEIGHT, 0, HEIGHT - band);
+  g.addColorStop(0, 'rgba(20,10,5,0.16)'); g.addColorStop(1, 'rgba(20,10,5,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, HEIGHT - band, WIDTH, band);
+  g = ctx.createLinearGradient(0, 0, band, 0);
+  g.addColorStop(0, 'rgba(20,10,5,0.16)'); g.addColorStop(1, 'rgba(20,10,5,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, band, HEIGHT);
+  g = ctx.createLinearGradient(WIDTH, 0, WIDTH - band, 0);
+  g.addColorStop(0, 'rgba(20,10,5,0.16)'); g.addColorStop(1, 'rgba(20,10,5,0)');
+  ctx.fillStyle = g; ctx.fillRect(WIDTH - band, 0, band, HEIGHT);
 }
 
 function drawTitle(ctx, game) {
@@ -158,9 +220,9 @@ function drawPaused(ctx, game) {
 }
 
 function drawEndPanel(ctx, game, title, titleColor, subtitle) {
-  ctx.fillStyle = 'rgba(20,10,5,0.55)'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  // Oven only here — farmer and turkey are already in the frozen world behind.
-  drawOven(ctx, 1080, 620);
+  ctx.fillStyle = 'rgba(20,10,5,0.72)'; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  // Oven only for the caught ending — an escaped turkey has no oven.
+  if (title === 'CAUGHT!') drawOven(ctx, 1080, 620);
   pill(ctx, 340, 150, 600, 420, 'rgba(30,18,8,0.92)');
   ctx.strokeStyle = '#B33A2B'; ctx.lineWidth = 3; ctx.strokeRect(340, 150, 600, 420);
   text(ctx, title, 640, 210, 72, titleColor, 'center');

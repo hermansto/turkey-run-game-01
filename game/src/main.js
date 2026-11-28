@@ -101,7 +101,7 @@ function update(dt) {
   for (const p of game.world.pickups) {
     if (!p.taken && overlap(hb, { x: p.x - 16, y: p.y - 52, w: 32, h: 54 })) {
       p.taken = true; game.corn += 1;
-      if (p.golden) { game.golden += 1; game.hearts = Math.min(5, game.hearts + 1); game.audio.golden(); burstSparkle(game.particles, p.x, p.y - 26, '#FFD700'); }
+      if (p.golden) { game.golden += 1; game.hearts = Math.min(3, game.hearts + 1); game.audio.golden(); burstSparkle(game.particles, p.x, p.y - 26, '#FFD700'); }
       else { game.audio.pickup(); burstSparkle(game.particles, p.x, p.y - 26, '#FFC93C'); }
     }
   }
@@ -132,6 +132,7 @@ function render() {
     if (game.state === 'caught') drawCaught(ctx, game);
     if (game.state === 'escaped') drawEscaped(ctx, game);
   }
+  drawVignette(ctx);
   ctx.restore();
 }
 

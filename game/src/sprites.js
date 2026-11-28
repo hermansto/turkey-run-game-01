@@ -93,13 +93,20 @@ function drawFarmer(ctx, x, y, opts) {
 function drawHawk(ctx, x, y, opts) {
   const o = opts || {};
   ctx.save(); ctx.translate(x, y); ctx.rotate(o.tilt || -0.5);
-  // Broad wings (170 px span), cream belly — never a thin dart.
+  // Wings swept up in a V with feathered tips, slim body, fanned tail and
+  // a hooked beak — a soaring hawk, never a dark torpedo / penguin.
+  ctx.fillStyle = '#4A3626';
+  ctx.beginPath(); ctx.moveTo(-10, -4); ctx.quadraticCurveTo(-50, -44, -88, -30); ctx.quadraticCurveTo(-60, -14, -52, -6); ctx.quadraticCurveTo(-30, -2, -10, 2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10, -4); ctx.quadraticCurveTo(48, -46, 86, -34); ctx.quadraticCurveTo(58, -16, 50, -6); ctx.quadraticCurveTo(30, -2, 10, 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#2E2118'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-52, -30); ctx.lineTo(-40, -12); ctx.moveTo(52, -32); ctx.lineTo(40, -14); ctx.stroke();
   ctx.fillStyle = '#3A2E22';
-  ctx.beginPath(); ctx.moveTo(-85, -6); ctx.quadraticCurveTo(-40, -38, 0, -14); ctx.quadraticCurveTo(40, -38, 85, -6); ctx.quadraticCurveTo(40, 6, 0, 2); ctx.quadraticCurveTo(-40, 6, -85, -6); ctx.fill();
-  ellipse(ctx, 0, 0, 52, 16, '#3A2E22');
-  ellipse(ctx, 6, 6, 38, 10, '#F2E3C6');
-  ctx.beginPath(); ctx.moveTo(48, -4); ctx.lineTo(68, 2); ctx.lineTo(48, 8); ctx.closePath(); ctx.fillStyle = '#FFC93C'; ctx.fill();
-  circle(ctx, 48, -6, 5, '#FFD700');
+  ctx.beginPath(); ctx.moveTo(-46, -2); ctx.lineTo(-72, -10); ctx.lineTo(-70, 2); ctx.lineTo(-72, 10); ctx.lineTo(-46, 6); ctx.closePath(); ctx.fill();
+  ellipse(ctx, 0, 0, 46, 13, '#5A4028');
+  ellipse(ctx, 4, 5, 32, 8, '#F2E3C6');
+  circle(ctx, 46, -6, 9, '#5A4028');
+  ctx.beginPath(); ctx.moveTo(52, -8); ctx.lineTo(66, -3); ctx.lineTo(52, 0); ctx.closePath(); ctx.fillStyle = '#FFC93C'; ctx.fill();
+  circle(ctx, 48, -8, 2.5, '#FFD700');
   // Two motion streaks behind it.
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(-70, 18); ctx.lineTo(-110, 26); ctx.moveTo(-60, 30); ctx.lineTo(-100, 38); ctx.stroke();
@@ -113,6 +120,10 @@ function drawKnife(ctx, x, y, opts) {
   if (o.falling) {
     ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(0, -52); ctx.stroke(); ctx.setLineDash([]);
+    // Falling knife points DOWN (tip toward the turkey): flip the blade
+    // around its centre (-59) so the black handle is on top, the tip below.
+    // A point-up blade reads as a rocket launching, not a knife falling.
+    ctx.translate(0, -59); ctx.rotate(Math.PI); ctx.translate(0, 59);
   }
   ctx.fillStyle = '#D8DEE6'; ctx.beginPath(); ctx.moveTo(-14, -48); ctx.lineTo(0, -96); ctx.lineTo(14, -48); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-2, -88, 4, 36);
