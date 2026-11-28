@@ -120,6 +120,9 @@ function drawHUD(ctx, game) {
   // Escape progress bar under the HUD.
   ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(0, 64, WIDTH, 6);
   ctx.fillStyle = '#FFC93C'; ctx.fillRect(0, 64, WIDTH * Math.min(1, world.distanceM / ESCAPE_DISTANCE_M), 6);
+  // Dark chip behind the progress label: a sprite crossing this band (a
+  // falling knife used to cut through the label text) must never hide it.
+  pill(ctx, 430, 74, 420, 28, 'rgba(20,16,8,0.72)');
   text(ctx, `ESCAPE ${Math.floor(world.distanceM)} / ${ESCAPE_DISTANCE_M}m  —  ${stageName(world.stage)}`, 640, 88, 20, '#FFF3D6', 'center');
   if (game.levelBanner > 0) {
     ctx.save(); ctx.globalAlpha = Math.min(1, game.levelBanner);

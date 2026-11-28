@@ -23,9 +23,15 @@ function applyShot(game, shot, seed) {
     game.score = 1250; game.corn = 6; game.hearts = 3; game.farmerGap = 200;
     // Turkey mid-jump over a fence, corn arc above, knife falling, hawk in sky.
     game.turkey.feetY = GROUND_Y - 130; game.turkey.y = GROUND_Y - 130; game.turkey.jumping = true;
+    // Knife moved right (was x 760) and lowered (was y 120): its blade +
+    // black handle span y 24-135 and cut straight through the centred
+    // ESCAPE label band at x ~740-780. At x 880 / y 200 the whole blade
+    // (y ~104-176) hangs in open sky, clear of the label chip (ends x 850)
+    // and of the hawk, and reads as a falling knife instead of a black
+    // shape cut off by the HUD bar.
     game.world.obstacles = [
       { type: 'fence', x: 420, w: 96, h: 70, y: GROUND_Y, hit: false },
-      { type: 'knife', x: 760, w: 30, h: 96, y: 120, vy: 0, state: 'fall', warnT: 0, stuckT: 0, hit: false },
+      { type: 'knife', x: 880, w: 30, h: 96, y: 200, vy: 0, state: 'fall', warnT: 0, stuckT: 0, hit: false },
       { type: 'hawk', x: 1020, w: 170, h: 40, y: 300, state: 'dive', hit: false, screeched: true },
     ];
     game.world.pickups = [
